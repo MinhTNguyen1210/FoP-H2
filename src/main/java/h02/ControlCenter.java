@@ -1,6 +1,8 @@
 package h02;
 
+import fopbot.Direction;
 import fopbot.Robot;
+import fopbot.World;
 
 import static org.tudalgo.algoutils.student.Student.crash;
 
@@ -15,9 +17,16 @@ public class ControlCenter {
      * @return An array containing the newly initialised robots
      */
     public ScanRobot[] initScanRobots() {
-        // TODO: H1.1
-        return crash("H1.1 - remove if implemented");
+        int worldWidth = World.getWidth();
+        int worldHeight = World.getHeight();
+        int numberOfScanRobots = worldWidth -1;
+        ScanRobot[] scanRobot = new ScanRobot[numberOfScanRobots];
+        for (int i=0; i<scanRobot.length;i++){
+            scanRobot[i]=new ScanRobot(i+1,0,Direction.UP,0);
+        }
+        return scanRobot;
     }
+
 
     /**
      * Creates a new line of {@linkplain CleanRobot CleanRobots}.
@@ -25,8 +34,14 @@ public class ControlCenter {
      * @return An array containing the newly initialised robots
      */
     public CleanRobot[] initCleaningRobots() {
-        // TODO: H1.2
-        return crash("H1.2 - remove if implemented");
+        int worldWidth = World.getWidth();
+        int worldHeight = World.getHeight();
+        int numberCleaningRobot = worldHeight -1;
+        CleanRobot[] cleanRobots= new CleanRobot[numberCleaningRobot];
+        for (int i=0; i<cleanRobots.length;i++){
+            cleanRobots[i]= new CleanRobot(0, i+1,Direction.RIGHT,0);
+        }
+        return cleanRobots;
     }
 
     /**
@@ -35,9 +50,14 @@ public class ControlCenter {
      * @param robots The array to invert
      */
     public void reverseRobots(Robot[] robots) {
-        // TODO: H3.1
-        crash("H3.1 - remove if implemented");
+        int k = robots.length;
+        for (int i=0; i<k/2;i++){
+            Robot m = robots[i];
+            robots[i] = robots[k-1-i];
+            robots[k-1-i] = m;
+        }
     }
+
 
     /**
      * Rotates the {@linkplain Robot robots} in the given array in ascending order and calls {@link #checkForDamage} on every {@link Robot} after its rotation.
@@ -45,8 +65,27 @@ public class ControlCenter {
      * @param robots The array of {@linkplain Robot robots} to rotate
      */
     public void rotateRobots(Robot[] robots) {
-        // TODO: H3.2
-        crash("H3.2 - remove if implemented");
+        int  k= robots.length;
+        for (int i=0; i<k;i++){
+            Robot robot=robots[i];
+            Direction currentDirection = robot.getDirection();
+            if (currentDirection==Direction.UP){
+                robot.turnLeft();
+                robot.turnLeft();
+            }
+            if (currentDirection==Direction.DOWN){
+                robot.turnLeft();
+                robot.turnLeft();
+            }
+            if (currentDirection==Direction.RIGHT){
+                robot.turnLeft();
+                robot.turnLeft();
+            }
+            if (currentDirection==Direction.LEFT){
+                robot.turnLeft();
+                robot.turnLeft();
+            }
+        }
     }
 
     /**
@@ -68,8 +107,15 @@ public class ControlCenter {
      * @param robots An array possibly containing {@linkplain Robot robots} that are turned off and need to be replaced
      */
     public void replaceBrokenRobots(Robot[] robots) {
-        // TODO: H3.3
-        crash("H3.3 - remove if implemented");
+        for (int i=0; i< robots.length; i++){
+            if (robots[i].isTurnedOff()){
+                if (isScanRobotArray(robots)){
+                    robots[i]= new ScanRobot(robots[i].getX(),robots[i].getY(),robots[i].getDirection(),robots[i].getNumberOfCoins());
+                } else {
+                    robots[i] = new CleanRobot(robots[i].getX(), robots[i].getY(), robots[i].getDirection(),robots[i].getNumberOfCoins());
+                }
+            }
+        }
     }
 
     /**
@@ -88,8 +134,9 @@ public class ControlCenter {
      * @param robots The array to perform the aforementioned actions on
      */
     public void spinRobots(Robot[] robots) {
-        // TODO: H3.4
-        crash("H3.4 - remove if implemented");
+        reverseRobots(robots);
+        rotateRobots(robots);
+        replaceBrokenRobots(robots);
     }
 
     /**
@@ -98,8 +145,21 @@ public class ControlCenter {
      * @param robots The robots to move
      */
     public void returnRobots(Robot[] robots) {
-        // TODO: H4.1
-        crash("H4.1 - remove if implemented");
+        for (int i=0; i< robots.length;i++){
+            if (isScanRobotArray(robots)){
+                int x=robots[i].getY();
+                while (x>0 && robots[i].isFrontClear()){
+                    robots[i].move();
+                    x--;
+                }
+            }else {
+                int y=robots[i].getX();
+                while (y>0 && robots[i].isFrontClear()){
+                    robots[i].move();
+                    y--;
+                }
+            }
+        }
     }
 
     /**
@@ -109,10 +169,33 @@ public class ControlCenter {
      * @return An array detailing which world fields contain at least one coin
      */
     public boolean[][] scanWorld(ScanRobot[] scanRobots) {
-        // TODO: H4.2
-        return crash("H4.2 - remove if implemented");
+        int worldWidth = World.getWidth();
+        int worldHeight = World.getHeight();
+        boolean[][] coinPositions = new boolean[worldHeight][worldWidth];
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                coinPositions[i][j] = false;
+            }
+        }
+        for (int i = 0; i < worldHeight; i++) {
+            for (int j = 0; j < worldWidth; j++) {
+                for (ScanRobot robot : scanRobots) {
+                    int x = robot.getX();
+                    int y = robot.getY();
+                    if (ScanRobot.isOnACoin(x,y)){
+                        coinPositions[y][x] = true;
+                    }
+                    if(robot.isFrontClear()){
+                        robot.move();
+                    }
+                }
+            }
+        }
+        spinRobots(scanRobots);
+        returnRobots(scanRobots);
+        spinRobots(scanRobots);
+        return coinPositions;
     }
-
     /**
      * Performs one iteration of collecting coins, using the provided arrays to clean and determine where to clean.
      *
@@ -120,8 +203,21 @@ public class ControlCenter {
      * @param cleanRobots   An array containing the {@linkplain CleanRobot CleanRobots} to collect the coins with.
      */
     public void moveCleanRobots(CleanRobot[] cleanRobots, boolean[][] coinPositions) {
-        // TODO: H4.3
-        crash("H4.3 - remove if implemented");
+        int worldWidth = World.getWidth();
+        int worldHeight = World.getHeight();
+            for (int j = 0; j < worldWidth; j++) {
+                for (CleanRobot robot : cleanRobots) {
+                    if (robot.getX() >= 0 && robot.getX() < worldWidth && robot.getY() >= 0 && robot.getY() < worldHeight && coinPositions[robot.getY()][robot.getX()]) {
+                        robot.pickCoin();
+                    }
+                    if (robot.isFrontClear()) {
+                        robot.move();
+                    }
+                }
+            }
+        spinRobots(cleanRobots);
+        returnRobots(cleanRobots);
+        spinRobots(cleanRobots);
     }
 
     /**

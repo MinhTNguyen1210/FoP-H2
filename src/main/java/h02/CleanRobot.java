@@ -3,6 +3,7 @@ package h02;
 import fopbot.Direction;
 import fopbot.Robot;
 import fopbot.RobotFamily;
+import fopbot.World;
 
 /**
  * A {@link Robot} that is unable to detect whether it is on a coin or not.

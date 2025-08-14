@@ -68,7 +68,15 @@ public class Main {
      * @param coins An array detailing how many coins to place in what position
      */
     public static void placeCoinsInWorld(int[][] coins) {
-        // TODO: H2
-        crash("H2 - remove if implemented");
+        int worldWight = World.getWidth();
+        int worldHeight = World.getHeight();
+        for (int y=0;y<worldHeight;y++){
+            for (int x=0; x<worldWight;x++){
+                int numberOfCoins = coins[y][x];
+                if (numberOfCoins>0){
+                    World.putCoins(x,y,numberOfCoins);
+                }
+            }
+        }
     }
 }

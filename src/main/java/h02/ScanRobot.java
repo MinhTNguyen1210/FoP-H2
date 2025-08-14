@@ -1,8 +1,8 @@
 package h02;
 
-import fopbot.Direction;
-import fopbot.Robot;
-import fopbot.RobotFamily;
+import fopbot.*;
+
+import java.util.List;
 
 /**
  * A {@link Robot} that is unable to pick up coins.
@@ -34,4 +34,16 @@ public class ScanRobot extends Robot {
             + ", direction=" + getDirection()
             + '}';
     }
+
+    public static boolean isOnACoin(int x, int y) {
+        List<FieldEntity> k = World.getGlobalWorld().getAllFieldEntities();
+        for (int i = 0; i < k.size(); i++){
+            FieldEntity fieldEntity = k.get(i);
+            if (fieldEntity instanceof Coin && fieldEntity.getX()==x && fieldEntity.getY()==y){
+                return true;
+            }
+        }
+        return false;
+    }
+
 }
